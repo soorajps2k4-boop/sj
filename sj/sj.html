@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Recipe Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #050816;
+            --card-bg: #0f172a;
+            --accent: #22c55e;
+            --accent-soft: rgba(34, 197, 94, 0.12);
+            --accent-2: #38bdf8;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --border-subtle: rgba(148, 163, 184, 0.3);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at top, #1d4ed8 0, transparent 50%),
+                radial-gradient(circle at 20% 80%, #22c55e 0, transparent 50%),
+                radial-gradient(circle at 80% 80%, #a855f7 0, transparent 45%),
+                #020617;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .page-shell {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px 16px 40px;
+        }
+
+        .glass-card {
+            background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(15,23,42,0.92));
+            border-radius: 24px;
+            padding: 26px 22px 28px;
+            box-shadow:
+                0 20px 45px rgba(15,23,42,0.9),
+                0 0 0 1px rgba(148,163,184,0.18);
+            backdrop-filter: blur(20px);
+        }
+
+        @media (min-width: 768px) {
+            .glass-card {
+                padding: 32px 30px 34px;
+            }
+            .page-shell {
+                padding: 32px 20px 48px;
+            }
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .title-block h1 {
+            margin: 0;
+            font-size: 1.9rem;
+            letter-spacing: 0.02em;
+        }
+
+        .title-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(15,118,110,0.2);
+            color: #6ee7b7;
+            border: 1px solid rgba(45,212,191,0.4);
+            margin-top: 4px;
+        }
+
+        .title-pill span {
+            font-size: 0.85rem;
+        }
+
+        .logo-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: radial-gradient(circle at 30% 20%, #a5b4fc, transparent 55%),
+                        radial-gradient(circle at 70% 80%, #22c55e, transparent 55%),
+                        #020617;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #e5e7eb;
+            box-shadow: 0 10px 30px rgba(15,23,42,0.8);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0 0 20px 0;
+        }
+
+        /* Form */
+        form {
+            margin-bottom: 18px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .input-row {
+            margin-top: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(15,23,42,0.9);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            resize: vertical;
+            outline: none;
+            transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        textarea::placeholder {
+            color: #6b7280;
+        }
+
+        textarea:focus {
+            border-color: var(--accent-2);
+            background: rgba(15,23,42,0.98);
+            box-shadow: 0 0 0 1px rgba(56,189,248,0.6);
+        }
+
+        .chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .chip {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            border: 1px solid rgba(148,163,184,0.45);
+            color: #e5e7eb;
+            cursor: pointer;
+            background: rgba(15,23,42,0.8);
+        }
+
+        .chip:hover {
+            border-color: var(--accent);
+            background: rgba(22,163,74,0.18);
+        }
+
+        button {
+            align-self: flex-start;
+            margin-top: 4px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #04101a;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow:
+                0 12px 30px rgba(22,163,74,0.5),
+                0 0 0 1px rgba(5,46,22,0.9);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+            box-shadow:
+                0 16px 35px rgba(22,163,74,0.65),
+                0 0 0 1px rgba(5,46,22,1);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow:
+                0 8px 18px rgba(22,163,74,0.55),
+                0 0 0 1px rgba(5,46,22,0.9);
+        }
+
+        /* Results */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+
+        .results-header h2 {
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .results-count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .results-grid {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 900px) {
+            .results-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .recipe-card {
+            position: relative;
+            background: radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 55%),
+                        radial-gradient(circle at bottom right, rgba(34,197,94,0.18), transparent 55%),
+                        rgba(15,23,42,0.96);
+            border-radius: 18px;
+            border: 1px solid rgba(148,163,184,0.35);
+            overflow: hidden;
+            box-shadow: 0 12px 35px rgba(15,23,42,0.9);
+            transform: translateY(0);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border 0.15s ease;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-4px);
+            box-shadow:
+                0 18px 45px rgba(15,23,42,0.95),
+                0 0 0 1px rgba(56,189,248,0.7);
+            border-color: rgba(56,189,248,0.9);
+        }
+
+        .recipe-img-wrapper {
+            position: relative;
+            overflow: hidden;
+        }
+
+        img.recipe-img {
+            display: block;
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .recipe-card:hover img.recipe-img {
+            transform: scale(1.03);
+            filter: saturate(1.1);
+        }
+
+        .similarity-tag {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: rgba(15,23,42,0.9);
+            color: #bbf7d0;
+            border: 1px solid rgba(34,197,94,0.7);
+        }
+
+        .recipe-body {
+            padding: 14px 14px 15px;
+        }
+
+        .recipe-title {
+            font-size: 0.98rem;
+            font-weight: 600;
+            margin: 0 0 4px 0;
+        }
+
+        .meta-line {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .section-title {
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-top: 8px;
+            margin-bottom: 2px;
+            color: #cbd5f5;
+        }
+
+        .recipe-body p {
+            margin: 0;
+            font-size: 0.8rem;
+            line-height: 1.35rem;
+            color: #e5e7eb;
+        }
+
+        .empty-message {
+            margin-top: 18px;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            border: 1px solid rgba(148,163,184,0.7);
+            color: #e5e7eb;
+            background: rgba(15,23,42,0.9);
+        }
+
+    </style>
+</head>
+<body>
+<div class="page-shell">
+    <div class="glass-card">
+        <div class="header">
+            <div class="title-block">
+                <h1>AI Recipe Generator</h1>
+                <div class="title-pill">
+                    <span>Smart Cooking</span> · <span>Ingredients → Ideas</span>
+                </div>
+            </div>
+            <div class="logo-badge">🍳</div>
+        </div>
+
+        <p class="subtitle">
+            Type the ingredients you have at home and let the model search thousands of recipes
+            to suggest dishes that best match what’s in your kitchen.
+        </p>
+
+        <form method="POST">
+            <label for="ingredients">Ingredients (comma separated)</label>
+            <div class="input-row">
+                <textarea id="ingredients" name="ingredients"
+                          placeholder="Example: tomato, onion, garlic, chicken, olive oil, rice, cheese">{{ user_ingredients }}</textarea>
+
+                <div class="chips-row">
+                    <span class="chip" onclick="addChip('tomato, onion, garlic')">Pasta base</span>
+                    <span class="chip" onclick="addChip('egg, cheese, milk')">Breakfast</span>
+                    <span class="chip" onclick="addChip('rice, chicken, soy sauce')">Asian style</span>
+                    <span class="chip" onclick="addChip('potato, butter, garlic')">Comfort food</span>
+                </div>
+
+                <button type="submit">
+                    <span>Generate Recipes</span> <span>✨</span>
+                </button>
+            </div>
+        </form>
+
+        <div class="results">
+            {% if results %}
+                <div class="results-header">
+                    <h2>Suggested Recipes</h2>
+                    <div class="results-count">
+                        Top {{ results|length }} match(es) based on your ingredients
+                    </div>
+                </div>
+
+                <div class="results-grid">
+                    {% for r in results %}
+                        <div class="recipe-card">
+                            {% if r.image %}
+                                <div class="recipe-img-wrapper">
+                                    <img src="{{ url_for('static', filename='images/' + r.image) }}"
+                                         alt="Recipe image" class="recipe-img">
+                                    <div class="similarity-tag">Match {{ r.similarity }}%</div>
+                                </div>
+                            {% endif %}
+                            <div class="recipe-body">
+                                <div class="recipe-title">{{ r.name }}</div>
+                                <div class="meta-line">
+                                    <span class="badge-pill">AI-suggested from ingredients</span>
+                                </div>
+                                <div class="section-title">Ingredients</div>
+                                <p>{{ r.ingredients }}</p>
+
+                                <div class="section-title">Instructions</div>
+                                <p>{{ r.instructions }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% elif user_ingredients %}
+                <p class="empty-message">
+                    No strong matches found. Try simplifying or adding more common items like onion, tomato, potato, egg, rice, etc.
+                </p>
+            {% else %}
+                <p class="empty-message">
+                    Start by entering some ingredients above or click one of the quick chips to auto-fill.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple helper to add example ingredient sets
+    function addChip(text) {
+        const textarea = document.getElementById('ingredients');
+        textarea.value = text;
+    }
+</script>
+</body>
+</html>

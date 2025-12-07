@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ recipe.name }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #0f172a;
+            color: #e5e7eb;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+        }
+        .image {
+            width: 100%;
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+        .title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .section-title {
+            margin-top: 16px;
+            font-size: 1.1rem;
+            color: #93c5fd;
+            font-weight: 500;
+        }
+        p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: #22c55e;
+            text-decoration: none;
+            font-weight: 600;
+            color: #041014;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    {% if recipe.image %}
+        <img class="image"
+             src="{{ url_for('static', filename='images/' + recipe.image) }}"
+             alt="Recipe image">
+    {% endif %}
+
+    <h1 class="title">{{ recipe.name }}</h1>
+
+    <div class="section-title">Ingredients</div>
+    <p>{{ recipe.ingredients }}</p>
+
+    <div class="section-title">Instructions</div>
+    <p>{{ recipe.instructions }}</p>
+    
+    <button onclick="window.history.back()" 
+            style="
+                padding:10px 20px;
+                background:#22c55e;
+                color:#02140a;
+                border:none;
+                border-radius:10px;
+                font-size:16px;
+                font-weight:600;
+                cursor:pointer;
+                margin-bottom:20px;">
+        ← Back
+    </button>
+
+
+</div>
+
+</body>
+</html>
